@@ -21,7 +21,7 @@ export const SITE = {
   },
   phone: "+91 95199 42008",
   phoneHref: "tel:+919519942008",
-  whatsappUrl: "https://wa.me/916394369586",
+  whatsappUrl: "https://wa.me/919519942008",
 
   sisterCompany: {
     name: "Zyrohouse",
