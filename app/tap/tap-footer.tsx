@@ -21,7 +21,7 @@ export function TapFooter() {
     <footer className={`${styles.footer} ${serif.variable} ${sans.variable} ${mono.variable}`}>
       <div className={styles.inner}>
         <div className={`${styles.footerLead} ${styles.reveal}`}>
-          <h2>Let’s make <em>some serious noise.</em></h2>
+          <h2>Ready to tap into <em>growth?</em></h2>
           <Link href={contactHref} className={styles.outline}>Let’s talk business <span aria-hidden="true">↗</span></Link>
         </div>
         <div className={`${styles.footerGrid} ${styles.reveal} ${styles.stagger}`}>

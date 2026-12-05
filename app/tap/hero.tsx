@@ -62,10 +62,10 @@ export function Hero({ onPreview }: { onPreview: (action: PreviewAction) => void
 
   return (
     <>
-      <header>
+      <header className={styles.header}>
         <nav className={styles.nav} aria-label="Serio Tap">
           <TapWordmark />
-          <Link href={contactHref}>Get NFC</Link>
+          <Link href={contactHref} className={styles.navCta}>Get NFC</Link>
         </nav>
       </header>
       <section className={styles.hero}>
@@ -81,8 +81,8 @@ export function Hero({ onPreview }: { onPreview: (action: PreviewAction) => void
             </div>
           </div>
           <div ref={stage} className={stageClasses}>
-            <div className={styles.rings} aria-hidden="true"><i /><i /></div>
             <div className={styles.stageArt}>
+              <div className={styles.rings} aria-hidden="true"><i /><i /></div>
               <div className={styles.cardWrap} onPointerMove={tiltCard} onPointerLeave={resetTilt}>
                 <button type="button" className={styles.card} ref={card} onClick={() => simulateTap()} aria-label="Tap the virtual NFC card (simulated demonstration)">
                   <i className={styles.cardFrame} />

@@ -88,17 +88,24 @@
   margin: auto;
 }
 
-.nav {
+.header {
   position: absolute;
   inset: 0 0 auto;
+  z-index: 5;
+  min-height: 66px;
+  border-bottom: 1px solid #ffffff1a;
+  background: #0a0a0a;
+}
+
+.nav {
+  position: relative;
   width: min(90%, 1200px);
   margin-inline: auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-block: 12px;
-  z-index: 5;
+  min-height: 66px;
   color: var(--ivory);
 }
 
@@ -112,9 +119,57 @@
   text-decoration: none;
 }
 
-.wordmark {
-  font: 400 1.25rem/.9 var(--tap-wordmark), Impact, sans-serif;
-  letter-spacing: .01em;
+.nav .navCta {
+  min-height: 38px;
+  padding-inline: 14px;
+  border: 1px solid var(--gold);
+  color: var(--ivory);
+  font-size: .875rem;
+  font-weight: 600;
+  transition: background-color .2s, color .2s;
+}
+
+.nav .navCta:hover {
+  background: var(--gold);
+  color: var(--charcoal);
+}
+
+.brandLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: #fcfcfc;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brandLogo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  mix-blend-mode: lighten;
+}
+
+.brandDot {
+  color: #ff6a4d;
+}
+
+@media (max-width: 500px) {
+  .brandLockup {
+    gap: 8px;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  .brandLogo {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .hero {
@@ -177,14 +232,10 @@
   }
 }
 
-.stage {
-  position: relative;
-  height: clamp(445px, 45vw, 570px);
-}
-
 .stageArt {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: clamp(445px, 45vw, 570px);
+  padding-block: 12px 26px;
   filter: drop-shadow(10px 26px 22px rgba(0,0,0,.4));
 }
 
@@ -307,13 +358,15 @@
 .rings {
   pointer-events: none;
   position: absolute;
-  left: 47%;
-  top: 38%;
+  inset: 0;
+  overflow: clip;
   z-index: 1;
 }
 
 .rings i {
   position: absolute;
+  left: 47%;
+  top: 38%;
   width: 300px;
   height: 300px;
   margin: -150px;
@@ -365,9 +418,7 @@
 }
 
 .stage .phone {
-  position: absolute;
-  right: 3%;
-  top: 2%;
+  margin-inline: auto 3%;
   width: 46%;
   max-width: 250px;
   aspect-ratio: 9/19.5;
@@ -503,10 +554,7 @@
 }
 
 .caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -38px;
+  margin-top: 12px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1167,7 +1215,7 @@
 .footer {
   background: var(--deep-green);
   color: var(--ivory);
-  padding: clamp(30px, 4vw, 58px) 5vw 16px;
+  padding: clamp(24px, 3.2vw, 46px) 5vw 12px;
   font-family: var(--tap-footer-sans), system-ui, sans-serif;
 }
 
@@ -1175,12 +1223,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 14px;
 }
 
 .footer .footerLead h2 {
   max-width: 19ch;
-  font: 400 clamp(1.9rem, 5.4vw, 4.65rem)/.98 var(--tap-footer-serif), Georgia, serif;
+  font: 400 clamp(1.52rem, 4.32vw, 3.72rem)/.98 var(--tap-footer-serif), Georgia, serif;
   letter-spacing: -.025em;
 }
 
@@ -1197,9 +1245,9 @@
 .footerGrid {
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr 1.15fr;
-  gap: clamp(16px, 3vw, 34px);
-  margin-top: clamp(22px, 3.2vw, 44px);
-  padding-top: 18px;
+  gap: clamp(12px, 2.4vw, 27px);
+  margin-top: clamp(17px, 2.4vw, 35px);
+  padding-top: 14px;
   border-top: 1px solid #f4efe44d;
 }
 
@@ -1211,7 +1259,7 @@
 .footer .footerGrid h3 {
   color: var(--gold);
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .footerGrid ul {
@@ -1244,7 +1292,7 @@
 }
 
 .footerBrand p {
-  margin-top: 6px;
+  margin-top: 5px;
   max-width: 30ch;
   opacity: .82;
 }
@@ -1255,8 +1303,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px 20px;
-  padding-top: 8px;
-  margin-top: 20px;
+  padding-top: 6px;
+  margin-top: 15px;
   border-top: 1px solid #f4efe44d;
 }
 
@@ -1264,12 +1312,12 @@
   .footerLead {
     align-items: flex-start;
     flex-direction: column;
-    gap: 14px;
+    gap: 11px;
   }
 
   .footerGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 18px;
+    gap: 10px 16px;
   }
 
   .footerBrand, .footerGrid > :last-child {
@@ -1499,17 +1547,15 @@
     order: -1;
     width: min(100%, 535px);
     margin-inline: auto;
-    height: clamp(285px, 75vw, 460px);
-    margin-bottom: 52px;
+  }
+
+  .stageArt {
+    min-height: clamp(285px, 75vw, 460px);
   }
 
   .stage .phone {
     width: min(46%, 202px);
     padding: clamp(4px, 1vw, 7px);
-  }
-
-  .caption {
-    bottom: -56px;
   }
 
   .cardWrap {
@@ -1659,6 +1705,16 @@
 }
 
 @media (max-width: 500px) {
+  .nav {
+    gap: 12px;
+  }
+
+  .nav .navCta {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: .8rem;
+  }
+
   .hero {
     padding-bottom: 52px;
   }
