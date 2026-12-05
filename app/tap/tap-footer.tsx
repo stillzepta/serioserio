@@ -16,6 +16,10 @@ const capabilities = [
   ["All services", "/services"],
 ] as const;
 
+const whatsappHref = `${SITE.whatsappUrl}?${new URLSearchParams({
+  text: "Hi Serio Social! I'm interested in NFC solutions for my business. I'd like to know more.",
+})}`;
+
 export function TapFooter() {
   return (
     <footer className={`${styles.footer} ${serif.variable} ${sans.variable} ${mono.variable}`}>
@@ -30,6 +34,10 @@ export function TapFooter() {
               <TapWordmark />
             </Link>
             <p>Technology, marketing and creative strategy for growing businesses.</p>
+            <p className={styles.sisterCompany}>
+              <a href={SITE.sisterCompany.url} target="_blank" rel="noopener noreferrer">{SITE.sisterCompany.name}</a>
+              <br />{SITE.sisterCompany.blurb}
+            </p>
           </div>
           <nav aria-label="Capabilities">
             <h3>Capabilities</h3>
@@ -50,7 +58,7 @@ export function TapFooter() {
             <h3>Get in touch</h3>
             <address>
               <a href={`mailto:${SITE.emails.hello}`}>{SITE.emails.hello}</a>
-              <a href={SITE.phoneHref}>{SITE.phone}</a>
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
             </address>
           </div>
         </div>

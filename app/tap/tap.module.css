@@ -1297,6 +1297,18 @@
   opacity: .82;
 }
 
+.footerBrand .sisterCompany {
+  margin-top: 12px;
+  font-size: .875rem;
+}
+
+.footerBrand .sisterCompany a {
+  display: inline;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .footerEnd {
   display: flex;
   flex-wrap: wrap;
