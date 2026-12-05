@@ -94,7 +94,7 @@ export default function AboutPage() {
           <p className="text-teal text-sm font-semibold tracking-[0.2em] uppercase mb-4">Sister company</p>
           <h2 className="font-display text-3xl md:text-4xl tracking-wide uppercase mb-4">Zyrohouse</h2>
           <p className="text-gray-400 max-w-2xl mb-6 leading-relaxed">
-            {SITE.sisterCompany.blurb} If you're a creator or influencer rather than a local business or brand,
+            {SITE.sisterCompany.blurb} If you&apos;re a creator or influencer rather than a local business or brand,
             Zyrohouse is the better fit — same team, same standards, built for a different kind of growth.
           </p>
           <a

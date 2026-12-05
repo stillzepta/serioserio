@@ -23,7 +23,7 @@ export default function BlogIndexPage() {
         <p className="text-signal text-sm font-semibold tracking-[0.2em] uppercase mb-4">Notes from the ground</p>
         <h1 className="font-display text-5xl md:text-6xl tracking-wide uppercase mb-6 max-w-3xl">The blog.</h1>
         <p className="text-lg text-gray-400 max-w-2xl">
-          What we're seeing at retail counters, gym receptions, and clinic waiting rooms — and what we do about it.
+          What we&apos;re seeing at retail counters, gym receptions, and clinic waiting rooms — and what we do about it.
         </p>
       </section>
 
