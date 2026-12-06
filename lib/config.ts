@@ -17,7 +17,6 @@ export const SITE = {
   emails: {
     hello: "hello@serio.social", // general inbox + support
     office: "office@serio.social", // reaches Krishna directly
-    kaneeshka: "kaneeshka@serio.social", // reaches Kaneeshka (sales) directly
   },
   phone: "+91 95199 42008",
   phoneHref: "tel:+919519942008",

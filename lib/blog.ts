@@ -1,6 +1,8 @@
 export interface BlogSection {
   heading?: string;
   body: string[];
+  list?: string[];
+  quote?: string;
 }
 
 export interface BlogPost {
@@ -10,6 +12,14 @@ export interface BlogPost {
   excerpt: string;
   readTime: string;
   accent: "signal" | "teal" | "blush";
+  author?: string;
+  publishedAt?: string;
+  featuredImage?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
   sections: BlogSection[];
 }
 
@@ -62,6 +72,12 @@ export const BLOG_POSTS: BlogPost[] = [
       "You already have the customers walking through the door. The problem is almost nobody leaves a review or books their next visit before they walk back out. Here's the fix.",
     readTime: "5 min read",
     accent: "teal",
+    featuredImage: {
+      src: "/images/serio/local-business.webp",
+      alt: "A neighborhood cafe with outdoor seating and a visible street entrance",
+      width: 1600,
+      height: 1000,
+    },
     sections: [
       {
         heading: "The reception desk is where reviews go to die",

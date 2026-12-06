@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
 import { SITE } from "@/lib/config";
+import { SERVICES } from "@/lib/services";
+import styles from "@/components/pages/content-pages.module.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -23,16 +24,13 @@ export default function IntakeForm() {
         body: data,
       });
 
-      if (response.ok) {
-        setStatus("success");
-        form.reset();
-        // Give them a beat to read the confirmation, then send them to book a time.
-        window.setTimeout(() => {
-          window.location.href = SITE.calUrl;
-        }, 1200);
-      } else {
+      if (!response.ok) {
         setStatus("error");
+        return;
       }
+
+      form.reset();
+      setStatus("success");
     } catch {
       setStatus("error");
     }
@@ -40,45 +38,62 @@ export default function IntakeForm() {
 
   if (status === "success") {
     return (
-      <div className="border border-signal/40 bg-panel rounded-2xl p-10 text-center">
-        <p className="font-display text-3xl tracking-wide mb-2 text-blush">Got it.</p>
-        <p className="text-gray-400">Taking you to our calendar to book a time...</p>
+      <div className={styles.formSuccess} role="status" aria-live="polite">
+        <p className={styles.eyebrow}>Enquiry sent</p>
+        <h3>Thank you for reaching out.</h3>
+        <p>Your enquiry was accepted by our form provider.</p>
+        <a href={SITE.calUrl} target="_blank" rel="noopener noreferrer">
+          Prefer to book a time? Visit our calendar <span aria-hidden="true">↗</span>
+        </a>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border border-white/10 bg-panel rounded-2xl p-6 md:p-10 space-y-6 shadow-xl shadow-black/20">
-      {/* Formspree honeypot — leave this hidden from real visitors */}
-      <input type="text" name="_gotcha" className="hidden" tabIndex={-1} autoComplete="off" />
-      <input type="hidden" name="_subject" value="New growth audit request — Serio Social" />
+    <form onSubmit={handleSubmit} className={styles.form} aria-busy={status === "submitting"}>
+      <input
+        className={styles.formHoneypot}
+        type="text"
+        name="_gotcha"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
+      <input type="hidden" name="_subject" value="New business enquiry — Serio Social" />
 
-      <div className="grid sm:grid-cols-2 gap-6">
+      <div className={styles.formFields}>
         <Field label="Full name" name="name" type="text" required autoComplete="name" />
         <Field label="Business name" name="business" type="text" required autoComplete="organization" />
-      </div>
-      <div className="grid sm:grid-cols-2 gap-6">
         <Field label="Email" name="email" type="email" required autoComplete="email" />
-        <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
-      </div>
-      <Field label="Website or Instagram" name="website" type="text" placeholder="optional" />
-
-      <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2" htmlFor="message">
-          What do you need help with?
-        </label>
-        <textarea
-          id="message"
+        <Field label="Contact number" name="phone" type="tel" autoComplete="tel" />
+        <SelectField label="Business type" name="business_type" required>
+          <option value="" disabled>Select a business type</option>
+          <option value="Restaurant or cafe">Restaurant or café</option>
+          <option value="Retail">Retail</option>
+          <option value="Salon or wellness">Salon or wellness</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Professional services">Professional services</option>
+          <option value="Other">Other</option>
+        </SelectField>
+        <SelectField label="Interested service" name="service" required>
+          <option value="" disabled>Select a service or choose not sure</option>
+          {SERVICES.map((service) => (
+            <option value={service.title} key={service.id}>{service.title}</option>
+          ))}
+          <option value="Not sure yet">Not sure yet</option>
+        </SelectField>
+        <Field
+          label="What would you like help with?"
           name="message"
-          rows={4}
-          placeholder="Tell us a bit about your business and what's not working right now."
-          className="w-full bg-ink border border-white/10 rounded-lg px-4 py-3 text-[#fcfcfc] placeholder:text-gray-600 focus:border-signal focus:ring-2 focus:ring-signal/20 focus:outline-none transition-colors"
+          type="textarea"
+          placeholder="Tell us about your goals or requirements."
+          wide
         />
       </div>
 
       {status === "error" && (
-        <p className="text-sm text-red-400">
-          Something went wrong sending that. Try again, or email us directly at{" "}
+        <p className={styles.formError} role="alert">
+          We couldn’t send your enquiry. Please try again or email us at{" "}
           <a href={`mailto:${SITE.emails.hello}`} className="underline">
             {SITE.emails.hello}
           </a>
@@ -86,19 +101,11 @@ export default function IntakeForm() {
         </p>
       )}
 
-      <div>
-        <button
-          type="submit"
-          disabled={status === "submitting"}
-          className="w-full sm:w-auto bg-signal text-black px-8 py-4 font-bold text-lg rounded-lg hover:bg-white transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {status === "submitting" ? "Sending..." : "Initiate Growth Audit"}
-          {status !== "submitting" && <ArrowRight className="w-5 h-5" />}
-        </button>
-        <p className="text-xs text-gray-600 mt-3">
-          Submit this and you&apos;ll be taken straight to our calendar to book a time.
-        </p>
-      </div>
+      <button className={styles.primaryCta} type="submit" disabled={status === "submitting"}>
+        {status === "submitting" ? "Sending enquiry…" : "Send enquiry"}
+        {status !== "submitting" && <span aria-hidden="true">↗</span>}
+      </button>
+      <p className={styles.formNote}>Your details will be used to respond to this enquiry.</p>
     </form>
   );
 }
@@ -110,6 +117,7 @@ function Field({
   required,
   autoComplete,
   placeholder,
+  wide,
 }: {
   label: string;
   name: string;
@@ -117,21 +125,48 @@ function Field({
   required?: boolean;
   autoComplete?: string;
   placeholder?: string;
+  wide?: boolean;
 }) {
+  const id = `contact-${name}`;
+
   return (
-    <div>
-      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2" htmlFor={name}>
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        required={required}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        className="w-full bg-ink border border-white/10 rounded-lg px-4 py-3 text-[#fcfcfc] placeholder:text-gray-600 focus:border-signal focus:ring-2 focus:ring-signal/20 focus:outline-none transition-colors"
-      />
-    </div>
+    <label className={`${styles.formField} ${wide ? styles.formFieldWide : ""}`} htmlFor={id}>
+      <span>{label}</span>
+      {type === "textarea" ? (
+        <textarea id={id} name={name} rows={4} placeholder={placeholder} />
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          required={required}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+        />
+      )}
+    </label>
+  );
+}
+
+function SelectField({
+  label,
+  name,
+  required,
+  children,
+}: {
+  label: string;
+  name: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  const id = `contact-${name}`;
+
+  return (
+    <label className={styles.formField} htmlFor={id}>
+      <span>{label}</span>
+      <select id={id} name={name} defaultValue="" required={required}>
+        {children}
+      </select>
+    </label>
   );
 }

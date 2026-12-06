@@ -1,254 +1,343 @@
+import { JsonLd, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import HeroArt from "@/components/HeroArt";
-import BlobField from "@/components/BlobField";
-import FaqAccordion, { type FaqEntry } from "@/components/FaqAccordion";
-import IntakeForm from "@/components/IntakeForm";
-import { SERVICES } from "@/lib/services";
 import { BLOG_POSTS } from "@/lib/blog";
 import { SITE } from "@/lib/config";
+import {
+  BUSINESS_PROBLEMS,
+  DIFFERENTIATORS,
+  ECOSYSTEM_STEPS,
+  HOME_FAQ,
+  HOME_SERVICES,
+  INDUSTRIES,
+  PROBLEM_GROUPS,
+  SERVICE_GROUPS,
+  WORKING_STEPS,
+} from "@/components/home/data";
+import HeroEcosystem from "@/components/home/HeroEcosystem";
+import PrototypeVisual from "@/components/home/PrototypeVisual";
+import {
+  AccordionList,
+  IndustryExplorer,
+  Reveal,
+  ServiceExplorer,
+  type AccordionItem,
+  type IndustryOption,
+  type ServiceTab,
+} from "./home-interactions";
+import styles from "./home.module.css";
 
-const FAQS: FaqEntry[] = [
-  {
-    question: "How much does your infrastructure cost?",
-    answer:
-      "We build custom systems, not generic packages. Costs depend entirely on your current scale and foot traffic. We scope this out during your initial growth audit — no obligation.",
-  },
-  {
-    question: "We already have a marketing agency. Why do we need you?",
-    answer:
-      "We partner with existing marketing teams. They handle your daily social posts; we install the physical NFC technology and lead capture pipelines that actually convert that traffic into revenue.",
-  },
-  {
-    question: "How exactly does the NFC tech work for clinics?",
-    answer:
-      "We install a custom physical stand or card at your reception. A patient taps their smartphone on it, and it instantly routes them to leave a 5-star Google review or book their next slot. Zero apps required.",
-  },
-  {
-    question: "What's the difference between the audit and actually working together?",
-    answer:
-      "The audit is a short, free call where we map your current setup and flag the fastest wins. If it makes sense to work together afterward, we'll scope a plan — no pressure either way.",
-  },
-];
+export const metadata = pageMetadata(
+  "/",
+  "Serio Social — One partner. A complete ecosystem.",
+  "Technology, creativity and intelligence working together to help businesses connect with customers and grow.",
+);
 
-const PROCESS = [
-  {
-    step: "01",
-    title: "Audit",
-    desc: "We map your current site, ads, and reviews pipeline, and flag exactly where you're losing leads.",
-  },
-  {
-    step: "02",
-    title: "Build",
-    desc: "We build the infrastructure — site, NFC touchpoints, ad accounts — engineered around your business.",
-  },
-  {
-    step: "03",
-    title: "Scale",
-    desc: "We run and optimize your campaigns, and you watch booked appointments show up on your calendar.",
-  },
-];
+const serviceById = new Map(HOME_SERVICES.map((service) => [service.id, service]));
 
-const WHO_WE_HELP = [
-  { name: "Snack & FMCG brands", desc: "Retail visibility, on-ground audits, and consumer trust at the shelf.", href: "/blog/snack-brand-india" },
-  { name: "Gyms", desc: "Turn a finished session into a rebooking or renewal, right at the desk.", href: "/blog/gyms-clinics-cafes" },
-  { name: "Clinics", desc: "Build trust and book follow-ups before the patient walks out.", href: "/blog/gyms-clinics-cafes" },
-  { name: "Cafes", desc: "Turn a good first visit into a review and a repeat customer.", href: "/blog/gyms-clinics-cafes" },
-];
+const problemItems: AccordionItem[] = BUSINESS_PROBLEMS.map((problem, index) => {
+  const service = serviceById.get(problem.service);
 
-const ACCENT_CLASSES = {
-  signal: "text-signal border-signal/30 bg-signal/10",
-  teal: "text-teal border-teal/30 bg-teal/10",
-  blush: "text-blush border-blush/30 bg-blush/10",
-} as const;
+  return {
+    id: problem.id,
+    title: problem.title,
+    kicker: PROBLEM_GROUPS[index],
+    content: (
+      <div className={styles.problemContent}>
+        <PrototypeVisual name={problem.visual} label={problem.visualLabel} />
+        <div>
+          <h3>The problem</h3>
+          <p>{problem.description}</p>
+          <h3>How Serio helps</h3>
+          <p>{problem.solution}</p>
+          {service && (
+            <Link href={service.route} className={styles.outlineCta}>
+              {service.title} <span aria-hidden="true">↗</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    ),
+  };
+});
 
-const ICON_BG_CLASSES = {
-  signal: "bg-signal/10 border-signal/20",
-  teal: "bg-teal/10 border-teal/20",
-  blush: "bg-blush/10 border-blush/20",
-} as const;
+const serviceItems: ServiceTab[] = HOME_SERVICES.map((service) => ({
+  id: service.id,
+  title: service.title,
+  group: service.group,
+  panel: (
+    <div className={styles.servicePanelContent}>
+      <div className={styles.serviceScene}>
+        <PrototypeVisual name={service.visual} label={service.visualLabel} decorative />
+      </div>
+      <div className={styles.serviceSummary}>
+        <p>{service.description}</p>
+        <p className={styles.serviceOutcome}>{service.outcome}</p>
+        <Link href={service.route} className={styles.outlineCta}>
+          Explore service <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+    </div>
+  ),
+}));
 
-const ICON_TEXT_CLASSES = {
-  signal: "text-signal",
-  teal: "text-teal",
-  blush: "text-blush",
-} as const;
+const industryItems: IndustryOption[] = INDUSTRIES.map((industry) => ({
+  title: industry.title,
+  challenge: industry.challenge,
+  visual: (
+    <PrototypeVisual name={industry.visual} label={industry.visualLabel} decorative />
+  ),
+  services: industry.services.flatMap((id) => {
+    const service = serviceById.get(id);
+    return service ? [{ title: service.title, href: service.route }] : [];
+  }),
+  solution: industry.solution,
+  benefit: industry.benefit,
+}));
+
+const faqItems: AccordionItem[] = HOME_FAQ.map(([title, answer], index) => ({
+  id: `question-${index + 1}`,
+  title,
+  content: <p>{answer}</p>,
+}));
 
 export default function Home() {
   return (
     <>
-      {/* HERO */}
-      <section className="relative pt-40 pb-24 px-6 max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center overflow-hidden">
-        <BlobField variant="hero" />
-        <div>
-          <div className="inline-flex items-center gap-2 border border-white/20 bg-white/5 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-8 text-gray-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal animate-pulse" />
-            Accepting new clients this quarter
-          </div>
-          <h1 className="font-display text-6xl md:text-7xl tracking-wide mb-6 leading-[0.95] uppercase">
-            <span className="text-blush">You run the business.</span>
-            <br className="hidden sm:block" /> <span className="text-blush/50">We run the ads.</span>
-          </h1>
-          <p className="text-lg text-gray-400 max-w-lg mb-10">{SITE.tagline}</p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <a
-              href="#audit"
-              className="bg-signal text-black px-8 py-4 rounded-lg font-bold text-lg hover:bg-white transition-colors inline-flex items-center justify-center gap-2"
-            >
-              Initiate Growth Audit <ArrowRight className="w-5 h-5" />
-            </a>
-            <Link
-              href="/services"
-              className="border border-white/20 px-8 py-4 rounded-lg font-bold text-lg hover:border-white/40 transition-colors inline-flex items-center justify-center gap-2 text-gray-300"
-            >
-              View Services
-            </Link>
-          </div>
-          <p className="text-xs text-gray-600 mt-4">
-            Free intro call. Submit the form below and you land straight on our calendar.
-          </p>
-        </div>
-
-        <div className="flex justify-center lg:justify-end animate-float">
-          <HeroArt className="w-full max-w-md" />
-        </div>
-      </section>
-
-      {/* SERVICES PREVIEW */}
-      <section id="services" className="relative py-24 px-6 bg-panel border-y border-white/5 overflow-hidden">
-        <BlobField variant="section" />
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between mb-16 flex-wrap gap-4">
-            <h2 className="font-display text-3xl md:text-5xl tracking-wide uppercase">Core Capabilities.</h2>
-            <Link href="/services" className="text-signal text-sm font-semibold inline-flex items-center gap-1 hover:underline">
-              View all services <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((service) => {
-              const Icon = service.icon;
-              return (
-                <div
-                  key={service.slug}
-                  className="border border-white/10 bg-ink rounded-2xl p-8 hover:border-signal/50 transition-colors group"
-                >
-                  <div className={`mb-6 w-14 h-14 rounded-xl border flex items-center justify-center ${ICON_BG_CLASSES[service.accent]}`}>
-                    <Icon className={`w-7 h-7 ${ICON_TEXT_CLASSES[service.accent]}`} />
+      <main className={styles.home}>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQ.map(([name, text]) => ({
+          "@type": "Question",
+          name,
+          acceptedAnswer: { "@type": "Answer", text },
+        })),
+      }} />
+        <section className={styles.hero} aria-labelledby="home-title">
+          <div className={styles.inner}>
+            <div className={styles.heroHeading}>
+              <Reveal direction="heading">
+                <h1 id="home-title">
+                  Serious growth.
+                  <br />
+                  <em>Unusual thinking.</em>
+                </h1>
+              </Reveal>
+            </div>
+            <div className={styles.heroBottom}>
+              <div className={styles.heroIntro}>
+                <Reveal direction="up">
+                  <p>
+                    We bring technology, marketing and creative strategy together
+                    to help businesses connect with customers and grow.
+                  </p>
+                  <div className={styles.heroActions}>
+                    <Link href="/contact" className={styles.primaryCta}>
+                      Let’s grow your business <span aria-hidden="true">↗</span>
+                    </Link>
+                    <Link href="#services" className={styles.secondaryCta}>
+                      Explore our capabilities <span aria-hidden="true">↓</span>
+                    </Link>
                   </div>
-                  <h3 className="text-xl font-bold mb-3 group-hover:text-signal transition-colors">{service.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{service.short}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* WHO WE HELP */}
-      <section className="py-24 px-6 max-w-7xl mx-auto">
-        <h2 className="font-display text-3xl md:text-5xl tracking-wide uppercase mb-4">Who we help.</h2>
-        <p className="text-gray-400 max-w-xl mb-14">
-          Different businesses, same underlying problem: great product or service, no system turning visitors into
-          customers who come back.
-        </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {WHO_WE_HELP.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="group border border-white/10 rounded-2xl p-6 hover:border-teal/40 hover:bg-panel transition-colors"
-            >
-              <h3 className="font-bold mb-2 group-hover:text-teal transition-colors">{item.name}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">{item.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* PROCESS */}
-      <section className="py-24 px-6 bg-panel border-y border-white/5">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="font-display text-3xl md:text-5xl tracking-wide uppercase mb-16">How it runs.</h2>
-          <div className="grid md:grid-cols-3 gap-10">
-            {PROCESS.map((item) => (
-              <div key={item.step}>
-                <p className="text-signal text-sm font-bold tracking-widest mb-4">{item.step}</p>
-                <h3 className="text-xl font-bold mb-3">{item.title}</h3>
-                <p className="text-gray-400 leading-relaxed">{item.desc}</p>
+                </Reveal>
               </div>
+              <div className={styles.heroVisual} aria-hidden="true">
+                <HeroEcosystem />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className={styles.marquee} aria-hidden="true">
+          <div className={styles.marqueeTrack}>
+            {[0, 1].map((copy) => (
+              <span className={styles.marqueeGroup} key={copy}>
+                {HOME_SERVICES.map((service) => (
+                  <span key={service.id}>{service.title}<i>✺</i></span>
+                ))}
+              </span>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* BLOG PREVIEW */}
-      <section className="py-24 px-6 max-w-7xl mx-auto">
-        <div className="flex items-end justify-between mb-14 flex-wrap gap-4">
-          <div>
-            <h2 className="font-display text-3xl md:text-5xl tracking-wide uppercase mb-3">From the blog.</h2>
-            <p className="text-gray-400 max-w-lg">Notes from retail counters, gym receptions, and clinic waiting rooms.</p>
+        <section id="problems" className={`${styles.section} ${styles.light}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                Your business has potential.
+                <br />
+                <em>What’s holding it back?</em>
+              </h2>
+            </Reveal>
+            <AccordionList items={problemItems} variant="problem" initialOpen={0} />
+            <Reveal className={styles.comesIn}>
+              That’s where Serio <em>comes in.</em>
+            </Reveal>
           </div>
-          <Link href="/blog" className="text-signal text-sm font-semibold inline-flex items-center gap-1 hover:underline">
-            Read all posts <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid md:grid-cols-2 gap-8">
-          {BLOG_POSTS.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="group border border-white/10 bg-panel rounded-2xl p-8 hover:border-white/20 transition-colors flex flex-col"
-            >
-              <span
-                className={`inline-block self-start text-xs font-semibold tracking-wide uppercase border rounded-full px-3 py-1 mb-6 ${ACCENT_CLASSES[post.accent]}`}
-              >
-                {post.category}
-              </span>
-              <h3 className="text-xl font-bold mb-3 leading-snug group-hover:text-signal transition-colors">{post.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-6">{post.excerpt}</p>
-              <span className="mt-auto text-sm text-gray-500">{post.readTime}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+        </section>
 
-      {/* ABOUT PREVIEW */}
-      <section className="relative py-24 px-6 bg-panel border-y border-white/5 overflow-hidden">
-        <BlobField variant="section" />
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          <div>
-            <h2 className="font-display text-3xl md:text-4xl tracking-wide uppercase mb-3">Meet the people behind it.</h2>
-            <p className="text-gray-400 max-w-md">
-              Krishna Verma runs the systems, Kaneeshka runs client relationships — no account managers, no
-              hand-offs.
+        <section id="services" className={`${styles.section} ${styles.dark}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                One partner.
+                <br />
+                <em>A complete ecosystem.</em>
+              </h2>
+            </Reveal>
+            <p className={styles.sectionLead}>
+              Technology, creativity and intelligence. Working together for your business.
             </p>
+            <ServiceExplorer groups={[...SERVICE_GROUPS]} items={serviceItems} />
           </div>
-          <Link
-            href="/about"
-            className="bg-white text-black px-6 py-3 rounded-lg font-bold hover:bg-signal transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-          >
-            About us <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
+        </section>
 
-      {/* FAQ */}
-      <section id="faq" className="py-24 px-6 max-w-3xl mx-auto">
-        <h2 className="font-display text-3xl md:text-4xl tracking-wide uppercase mb-12 text-center">Frequently asked questions.</h2>
-        <FaqAccordion items={FAQS} />
-      </section>
+        <section id="solutions" className={`${styles.section} ${styles.light}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                Your business is unique.
+                <br />
+                <em>Your solution should be too.</em>
+              </h2>
+            </Reveal>
+            <IndustryExplorer items={industryItems} />
+            <section id="ecosystem" className={styles.flowSection} aria-labelledby="flow-heading">
+              <Reveal>
+                <h3 id="flow-heading" className={styles.subheading}>How it all works together.</h3>
+              </Reveal>
+              <Reveal className={styles.flowReveal}>
+                <div className={styles.flow}>
+                  {ECOSYSTEM_STEPS.map(([title, description], index) => (
+                    <Reveal key={title} direction="flow" className={styles.flowStep}>
+                      <span className={styles.flowNumber}>0{index + 1}</span>
+                      <h4>{title}</h4>
+                      <p>{description}</p>
+                    </Reveal>
+                  ))}
+                </div>
+              </Reveal>
+            </section>
+          </div>
+        </section>
 
-      {/* AUDIT FORM */}
-      <section id="audit" className="py-24 px-6 max-w-3xl mx-auto scroll-mt-24">
-        <div className="text-center mb-12">
-          <h2 className="font-display text-4xl md:text-5xl tracking-wide uppercase mb-6">Ready to stop guessing?</h2>
-          <p className="text-gray-400 max-w-xl mx-auto">
-            Tell us about your business. We&apos;ll come back with exactly where you&apos;re leaking leads — and how
-            to fix it.
-          </p>
-        </div>
-        <IntakeForm />
-      </section>
+        <section id="why" className={`${styles.section} ${styles.dark}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                Not just an agency.
+                <br />
+                <em>Your growth partner.</em>
+              </h2>
+            </Reveal>
+            <div className={styles.whyGrid}>
+              <Reveal direction="image" className={styles.whyVisual}>
+                <PrototypeVisual name="why" label="Abstract business ecosystem diagram" />
+              </Reveal>
+              <div className={styles.differentiators}>
+                {DIFFERENTIATORS.map(([title, description], index) => (
+                  <Reveal key={title} className={styles.differentiator}>
+                    <span className={styles.detailEyebrow}>0{index + 1}</span>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+            <section className={styles.processSection} aria-labelledby="process-heading">
+              <Reveal>
+                <h3 id="process-heading" className={styles.subheading}>How we work.</h3>
+              </Reveal>
+              <div className={styles.processSteps}>
+                {WORKING_STEPS.map(([title, description], index) => (
+                  <Reveal key={title} direction="flow" className={styles.processStep}>
+                    <span className={styles.processNumber}>0{index + 1}</span>
+                    <h4>{title}</h4>
+                    <p>{description}</p>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="journal" className={`${styles.section} ${styles.light}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                Good thinking.
+                <br />
+                <em>Better business.</em>
+              </h2>
+            </Reveal>
+            <p className={styles.sectionLead}>
+              Fresh perspectives on technology, creativity, marketing and the future of business.
+            </p>
+            <div className={styles.journalGrid}>
+              {BLOG_POSTS.slice(0, 2).map((post, index) => (
+                <Link
+                  href={`/blog/${post.slug}`}
+                  key={post.slug}
+                  className={`${styles.journalCard} ${index === 0 ? styles.journalPrimary : ""}`}
+                >
+                  <Reveal direction="image" className={styles.journalVisual}>
+                    <PrototypeVisual
+                      name={index === 0 ? "j0" : "j1"}
+                      label={
+                        index === 0
+                          ? "Illustrative snack packaging concept for a retail and FMCG article; not client work"
+                          : `${post.category} editorial photograph`
+                      }
+                      decorative
+                    />
+                  </Reveal>
+                  <span className={styles.journalCategory}>{post.category}</span>
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                  <span className={styles.readTime}>{post.readTime} <i aria-hidden="true">↗</i></span>
+                </Link>
+              ))}
+            </div>
+            <Link href="/blog" className={styles.outlineCta}>
+              Explore all insights <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+        </section>
+
+        <section id="faq" className={`${styles.section} ${styles.light} ${styles.faqSection}`}>
+          <div className={styles.inner}>
+            <Reveal direction="heading" className={styles.sectionHeading}>
+              <h2>
+                A few things you
+                <br />
+                <em>might be wondering.</em>
+              </h2>
+            </Reveal>
+            <AccordionList items={faqItems} />
+            <div className={styles.faqCta}>
+              <span>Still curious?</span>
+              <Link href="/contact" className={styles.outlineCta}>
+                Talk to us <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div className={styles.mobileActions} aria-label="Quick contact">
+        <Link href="/contact" className={styles.primaryCta}>
+          Let’s talk business <span aria-hidden="true">↗</span>
+        </Link>
+        <a
+          href={SITE.whatsappUrl}
+          className={styles.secondaryCta}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with Serio on WhatsApp"
+        >
+          WhatsApp
+        </a>
+      </div>
     </>
   );
 }

@@ -1,77 +1,77 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { SITE } from "@/lib/config";
 import Logo from "@/components/Logo";
+import styles from "@/components/site-chrome.module.css";
+import { SERVICE_GROUPS } from "@/components/home/data";
+import { SITE } from "@/lib/config";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 py-14 px-6">
-      <div className="max-w-7xl mx-auto grid md:grid-cols-[1.2fr_1fr_1fr_1fr] gap-10">
-        <div>
-          <div className="flex items-center gap-2.5 mb-3">
-            <Logo className="w-7 h-7" />
-            <span className="font-display text-xl tracking-wide uppercase">
-              {SITE.name}
-              <span className="text-signal">.</span>
-              {SITE.nameAccent}
-            </span>
-          </div>
-          <p className="text-gray-500 text-sm max-w-xs mb-4">{SITE.slogan}</p>
-          <a
-            href={SITE.sisterCompany.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-teal text-sm font-semibold hover:underline"
-          >
-            {SITE.sisterCompany.name}.com — for influencers <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
+    <footer className={styles.footer}>
+      <div className={styles.footerInner}>
+        <section className={styles.footerCta} aria-labelledby="footer-heading">
+          <h2 id="footer-heading">
+            Let’s make
+            <br />
+            <em>some serious noise.</em>
+          </h2>
+          <Link href="/contact" className={styles.footerCtaLink}>
+            Let’s talk business <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
 
-        <div>
-          <p className="text-gray-600 uppercase text-xs mb-3 tracking-wider font-semibold">Navigate</p>
-          <div className="flex flex-col gap-2 text-sm text-gray-400">
-            <Link href="/services" className="hover:text-white transition-colors">
-              Services
+        <div className={styles.footerColumns}>
+          <div className={styles.footerBrand}>
+            <Link href="/" prefetch={false} className={styles.brand} aria-label="Serio Social home">
+              <Logo size={32} className={styles.brandMark} preload={false} />
+              <span className={styles.wordmark}>
+                {SITE.name}<span>.</span>{SITE.nameAccent}
+              </span>
             </Link>
-            <Link href="/about" className="hover:text-white transition-colors">
-              About
-            </Link>
-            <Link href="/blog" className="hover:text-white transition-colors">
-              Blog
-            </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
-              Contact
-            </Link>
+            <p>
+              An integrated business growth partner combining technology,
+              marketing, creativity and intelligent solutions.
+            </p>
           </div>
-        </div>
 
-        <div>
-          <p className="text-gray-600 uppercase text-xs mb-3 tracking-wider font-semibold">Contact</p>
-          <div className="flex flex-col gap-2 text-sm text-gray-400">
-            <a href={SITE.phoneHref} className="hover:text-white transition-colors">
-              {SITE.phone}
-            </a>
-            <a href={`mailto:${SITE.emails.hello}`} className="hover:text-white transition-colors">
-              {SITE.emails.hello}
-            </a>
+          <div className={styles.footerColumn}>
+            <h2>Capabilities</h2>
+            <div className={styles.footerLinks}>
+              {SERVICE_GROUPS.map((group) => (
+                <Link href="/services" key={group}>{group}</Link>
+              ))}
+              <Link href="/services">All services</Link>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <p className="text-gray-600 uppercase text-xs mb-3 tracking-wider font-semibold">Talk to someone</p>
-          <div className="flex flex-col gap-2 text-sm text-gray-400">
-            <a href={`mailto:${SITE.emails.office}`} className="hover:text-white transition-colors">
-              Krishna (Director)
-            </a>
-            <a href={`mailto:${SITE.emails.kaneeshka}`} className="hover:text-white transition-colors">
-              Kaneeshka (Sales)
-            </a>
+          <div className={styles.footerColumn}>
+            <h2>Explore</h2>
+            <div className={styles.footerLinks}>
+              <Link href="/about">About us</Link>
+              <Link href="/#solutions">Business solutions</Link>
+              <Link href="/blog">The Serio Journal</Link>
+              <Link href="/contact">Contact</Link>
+              <a href={SITE.sisterCompany.url} target="_blank" rel="noreferrer">
+                {SITE.sisterCompany.name} <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div className={styles.footerColumn}>
+            <h2>Get in touch</h2>
+            <div className={styles.footerLinks}>
+              <a href={`mailto:${SITE.emails.hello}`}>{SITE.emails.hello}</a>
+              <a href={SITE.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                WhatsApp <span aria-hidden="true">↗</span>
+              </a>
+              <a href={`mailto:${SITE.emails.office}`}>Krishna · Director</a>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/5 text-xs text-gray-600 text-center">
-        © {new Date().getFullYear()} SERIO SOCIAL. ALL RIGHTS RESERVED.
+        <div className={styles.footerBottom}>
+          <span>© {new Date().getFullYear()} SERIO SOCIAL. ALL RIGHTS RESERVED.</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   );
