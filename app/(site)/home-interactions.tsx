@@ -1,56 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./home.module.css";
+
+const desktopMotion = "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+export function HomeMotion({ children }: { children: ReactNode }) {
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = main.current;
+    if (!root || !("IntersectionObserver" in window)) return;
+
+    const media = window.matchMedia(desktopMotion);
+    let observer: IntersectionObserver | undefined;
+
+    const clearPending = () => {
+      root.querySelectorAll<HTMLElement>("[data-home-motion='pending']").forEach((target) => {
+        delete target.dataset.homeMotion;
+      });
+    };
+
+    const syncMotion = () => {
+      if (!media.matches) {
+        if (observer) {
+          observer.disconnect();
+          observer = undefined;
+          clearPending();
+        }
+        return;
+      }
+
+      observer?.disconnect();
+      const targets = root.querySelectorAll<HTMLElement>("[data-home-reveal]:not([data-home-motion='complete'])");
+
+      observer = new IntersectionObserver((entries, currentObserver) => {
+        if (!media.matches || observer !== currentObserver) return;
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+          target.dataset.homeMotion = "complete";
+          currentObserver.unobserve(target);
+        }
+      }, { threshold: 0.14, rootMargin: "0px 0px -5% 0px" });
+
+      targets.forEach((target) => {
+        // Leave content already visible at hydration in place.
+        if (target.getBoundingClientRect().top < window.innerHeight && !target.hasAttribute("data-home-timeline")) {
+          target.dataset.homeMotion = "complete";
+          return;
+        }
+        target.dataset.homeMotion = "pending";
+        observer?.observe(target);
+      });
+    };
+
+    syncMotion();
+    media.addEventListener("change", syncMotion);
+    return () => {
+      media.removeEventListener("change", syncMotion);
+      observer?.disconnect();
+      if (observer) clearPending();
+    };
+  }, []);
+
+  return <main ref={main} className={styles.home}>{children}</main>;
+}
 
 export function Reveal({
   children,
   className = "",
   direction = "up",
+  delay,
 }: {
   children: ReactNode;
   className?: string;
-  direction?: "up" | "left" | "image" | "heading" | "flow";
+  direction?: "up" | "image" | "heading";
+  delay?: number;
 }) {
-  const element = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const node = element.current;
-    if (!node) return;
-
-    if (
-      !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      node.classList.add(styles.visible);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          node.classList.add(styles.visible);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.14, rootMargin: "0px 0px -5% 0px" },
-    );
-    observer.observe(node);
-
-    return () => observer.disconnect();
-  }, []);
-
   const directionClass = {
     up: "",
-    left: styles.revealLeft,
     image: styles.revealImage,
     heading: styles.revealHeading,
-    flow: styles.revealFlow,
   }[direction];
 
   return (
-    <div ref={element} className={`${styles.reveal} ${directionClass} ${className}`}>
+    <div
+      data-home-reveal=""
+      className={`${styles.reveal} ${directionClass} ${className}`}
+      style={delay ? { "--reveal-delay": `${delay}ms` } as CSSProperties : undefined}
+    >
       {children}
     </div>
   );
@@ -129,14 +168,84 @@ export function ServiceExplorer({
   groups: string[];
   items: ServiceTab[];
 }) {
-  const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
+  const [{ active, panelOrder }, setSelection] = useState<{
+    active: string | null;
+    panelOrder: string[];
+  }>({ active: items[0]?.id ?? null, panelOrder: [] });
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const list = useRef<HTMLDivElement>(null);
+  const syncIndicator = useRef<() => void>(null);
+
+  useEffect(() => {
+    const serviceList = list.current;
+    if (!serviceList) return;
+
+    const media = window.matchMedia(desktopMotion);
+    const wideLayout = window.matchMedia("(min-width: 900px)");
+    let resizeObserver: ResizeObserver | undefined;
+
+    function restoreSelection() {
+      if (!wideLayout.matches || !items[0]) return;
+      setSelection((current) => current.active ? current : { active: items[0].id, panelOrder: [] });
+    }
+
+    const updateIndicator = () => {
+      const selected = serviceList.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!selected) return;
+
+      serviceList.style.setProperty("--indicator-top", `${selected.offsetTop + 12}px`);
+      serviceList.style.setProperty("--indicator-height", String(selected.offsetHeight - 24));
+      serviceList.setAttribute("data-indicator-ready", "");
+    };
+
+    const syncMotion = () => {
+      resizeObserver?.disconnect();
+      resizeObserver = undefined;
+      syncIndicator.current = null;
+      serviceList.removeAttribute("data-indicator-ready");
+      if (!media.matches) return;
+
+      syncIndicator.current = updateIndicator;
+      updateIndicator();
+      if (!("ResizeObserver" in window)) return;
+
+      const observer = new ResizeObserver(updateIndicator);
+      resizeObserver = observer;
+      observer.observe(serviceList);
+      buttons.current.forEach((button) => { if (button) observer.observe(button); });
+    };
+
+    syncMotion();
+    media.addEventListener("change", syncMotion);
+    wideLayout.addEventListener("change", restoreSelection);
+    return () => {
+      media.removeEventListener("change", syncMotion);
+      wideLayout.removeEventListener("change", restoreSelection);
+      resizeObserver?.disconnect();
+      syncIndicator.current = null;
+      serviceList.removeAttribute("data-indicator-ready");
+    };
+  }, [items]);
+
+  useLayoutEffect(() => {
+    syncIndicator.current?.();
+  }, [active]);
 
   function select(index: number, focus = false) {
     const item = items[index];
     if (!item) return;
     const compact = window.matchMedia("(max-width: 899px)").matches;
-    setActive((current) => compact && current === item.id ? null : item.id);
+    const animate = !compact && window.matchMedia(desktopMotion).matches;
+    setSelection((current) => {
+      const next = compact && !focus && current.active === item.id ? null : item.id;
+      if (next === current.active) return current;
+      // Keep the most recent outgoing visual above older panels while their transitions finish.
+      const order = current.panelOrder.length || !current.active ? current.panelOrder : [current.active];
+      return {
+        active: next,
+        panelOrder: animate ? [item.id, ...order.filter((id) => id !== item.id)] : [],
+      };
+    });
     if (focus) buttons.current[index]?.focus();
   }
 
@@ -160,7 +269,8 @@ export function ServiceExplorer({
 
   return (
     <div className={styles.serviceExplorer}>
-      <div className={styles.serviceList} role="tablist" aria-label="Services" aria-orientation="vertical">
+      <div ref={list} className={styles.serviceList} role="tablist" aria-label="Services" aria-orientation="vertical">
+        <span className={styles.serviceIndicator} aria-hidden="true" />
         {groups.map((group, groupIndex) => (
           <section className={styles.serviceGroup} key={group} role="group" aria-label={group}>
             <h3 className={styles.serviceGroupTitle}>{group}</h3>
@@ -196,6 +306,7 @@ export function ServiceExplorer({
       <div className={styles.servicePanels}>
         {items.map((item) => {
           const selected = active === item.id;
+          const layer = panelOrder.indexOf(item.id);
           return (
             <div
               id={`service-panel-${item.id}`}
@@ -204,6 +315,7 @@ export function ServiceExplorer({
               aria-hidden={!selected}
               inert={!selected}
               className={`${styles.servicePanel} ${selected ? styles.servicePanelActive : ""}`}
+              style={layer < 0 ? undefined : { "--service-layer": panelOrder.length - layer } as CSSProperties}
               key={item.id}
             >
               {item.panel}
@@ -229,22 +341,36 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const cardRail = useRef<HTMLDivElement>(null);
   const scrollFrame = useRef<number | null>(null);
+  const userScrolling = useRef(false);
   const active = items[selected];
 
-  function choose(index: number, scroll = false) {
+  function choose(index: number, instant = false) {
+    userScrolling.current = false;
     setSelected(index);
-    if (scroll) {
-      cards.current[index]?.scrollIntoView({
-        block: "nearest",
-        inline: "center",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    }
+
+    const rail = cardRail.current;
+    const card = cards.current[index];
+    if (!rail || !card || rail.scrollWidth <= rail.clientWidth) return;
+
+    const railBounds = rail.getBoundingClientRect();
+    const cardBounds = card.getBoundingClientRect();
+    const offset = cardBounds.left + cardBounds.width / 2 - railBounds.left - rail.clientWidth / 2;
+
+    rail.scrollTo({
+      left: rail.scrollLeft + offset,
+      behavior: !instant && window.matchMedia(desktopMotion).matches ? "smooth" : "instant",
+    });
   }
 
   function syncSelectionFromScroll() {
     const rail = cardRail.current;
-    if (!rail) return;
+    if (!rail || !userScrolling.current) return;
+
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    if (rail.scrollLeft <= 1 || rail.scrollLeft >= maxScroll - 1) {
+      setSelected(rail.scrollLeft <= 1 ? 0 : items.length - 1);
+      return;
+    }
 
     const railBounds = rail.getBoundingClientRect();
     const railCenter = railBounds.left + railBounds.width / 2;
@@ -265,10 +391,12 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
   }
 
   function handleCardScroll() {
-    if (scrollFrame.current !== null) {
-      window.cancelAnimationFrame(scrollFrame.current);
-    }
-    scrollFrame.current = window.requestAnimationFrame(syncSelectionFromScroll);
+    // Intermediate positions from a control-driven scroll must not replace its selection.
+    if (!userScrolling.current || scrollFrame.current !== null) return;
+    scrollFrame.current = window.requestAnimationFrame(() => {
+      scrollFrame.current = null;
+      syncSelectionFromScroll();
+    });
   }
 
   useEffect(() => () => {
@@ -282,13 +410,13 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
       event.preventDefault();
       const direction = event.key === "ArrowRight" ? 1 : -1;
       const next = (index + direction + items.length) % items.length;
-      choose(next, true);
-      cards.current[next]?.focus();
+      choose(next);
+      cards.current[next]?.focus({ preventScroll: true });
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       const next = event.key === "Home" ? 0 : items.length - 1;
-      choose(next, true);
-      cards.current[next]?.focus();
+      choose(next);
+      cards.current[next]?.focus({ preventScroll: true });
     }
   }
 
@@ -299,6 +427,12 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
         className={styles.industryCards}
         role="listbox"
         aria-label="Industries"
+        onPointerDown={(event) => {
+          if (event.pointerType === "touch") userScrolling.current = true;
+        }}
+        onWheel={(event) => {
+          if (event.deltaX || event.shiftKey) userScrolling.current = true;
+        }}
         onScroll={handleCardScroll}
       >
         {items.map((item, index) => (
@@ -313,7 +447,7 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
             tabIndex={selected === index ? 0 : -1}
             className={`${styles.industryCard} ${selected === index ? styles.industryCardActive : ""}`}
             style={{ "--card-rotation": `${[-4, 3, -2, 4, -3, 2][index]}deg` } as CSSProperties}
-            onClick={() => choose(index, true)}
+            onClick={() => choose(index)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
             {item.visual}
@@ -329,21 +463,29 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
             type="button"
             className={styles.industryControlButton}
             aria-label="Previous industry"
-            onClick={() => choose((selected + items.length - 1) % items.length, true)}
+            onClick={() => choose((selected + items.length - 1) % items.length)}
           >
             <span aria-hidden="true">←</span>
           </button>
           <label className={styles.industryProgress}>
             <span>EXPLORE INDUSTRIES</span>
-            <input
-              type="range"
-              min={0}
-              max={items.length - 1}
-              step={1}
-              value={selected}
-              aria-valuetext={`Industry ${selected + 1} of ${items.length}: ${active.title}`}
-              onChange={(event) => choose(Number(event.currentTarget.value), true)}
-            />
+            <span className={styles.industrySlider}>
+              <input
+                type="range"
+                min={0}
+                max={items.length - 1}
+                step={1}
+                value={selected}
+                aria-valuetext={`Industry ${selected + 1} of ${items.length}: ${active.title}`}
+                onChange={(event) => choose(event.currentTarget.valueAsNumber, event.currentTarget.matches(":active"))}
+              />
+              <span className={styles.industryTrack} aria-hidden="true">
+                <span
+                  className={styles.industryCursor}
+                  style={{ "--industry-offset": `${selected / (items.length - 1) * 100}%` } as CSSProperties}
+                />
+              </span>
+            </span>
           </label>
           <div className={styles.industryIndicator} aria-live="polite">
             <span>{String(selected + 1).padStart(2, "0")}</span>
@@ -354,7 +496,7 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
             type="button"
             className={styles.industryControlButton}
             aria-label="Next industry"
-            onClick={() => choose((selected + 1) % items.length, true)}
+            onClick={() => choose((selected + 1) % items.length)}
           >
             <span aria-hidden="true">→</span>
           </button>
@@ -363,28 +505,40 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
 
       {active && (
         <div className={styles.industryDetails} aria-live="polite">
-          <div>
-            <h3 className={styles.detailEyebrow}>Typical challenge</h3>
-            <p className={styles.industryChallenge}>{active.challenge}</p>
-            <h3 className={`${styles.detailEyebrow} ${styles.detailServices}`}>Relevant services</h3>
-            <div className={styles.serviceChips}>
-              {active.services.map((service) => (
-                <Link href={service.href} key={service.title}>
-                  {service.title} <span aria-hidden="true">↗</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h3 className={styles.detailEyebrow}>Integrated solution</h3>
-            <p>{active.solution}</p>
-            <h3 className={`${styles.detailEyebrow} ${styles.detailServices}`}>Intended benefit</h3>
-            <p>{active.benefit}</p>
-            <p className={styles.illustrativeNote}>Illustrative example. Not client work.</p>
-            <Link href="/contact" className={styles.textCta}>
-              Book a consultation <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
+          {items.map((item, index) => {
+            const current = index === selected;
+            return (
+              <div
+                key={item.title}
+                className={`${styles.industryDetailPanel} ${current ? styles.industryDetailPanelActive : ""}`}
+                aria-hidden={!current}
+                inert={!current}
+              >
+                <div>
+                  <h3 className={styles.detailEyebrow}>Typical challenge</h3>
+                  <p className={styles.industryChallenge}>{item.challenge}</p>
+                  <h3 className={`${styles.detailEyebrow} ${styles.detailServices}`}>Relevant services</h3>
+                  <div className={styles.serviceChips}>
+                    {item.services.map((service) => (
+                      <Link href={service.href} key={service.title} prefetch={current ? undefined : false}>
+                        {service.title} <span aria-hidden="true">↗</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className={styles.detailEyebrow}>Integrated solution</h3>
+                  <p>{item.solution}</p>
+                  <h3 className={`${styles.detailEyebrow} ${styles.detailServices}`}>Intended benefit</h3>
+                  <p>{item.benefit}</p>
+                  <p className={styles.illustrativeNote}>Illustrative example. Not client work.</p>
+                  <Link href="/contact" className={styles.textCta} prefetch={current ? undefined : false}>
+                    Book a consultation <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </>

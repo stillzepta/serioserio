@@ -50,7 +50,13 @@ export default function IntakeForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.form} aria-busy={status === "submitting"}>
+    <form
+      action={SITE.formspreeEndpoint}
+      method="post"
+      onSubmit={handleSubmit}
+      className={styles.form}
+      aria-busy={status === "submitting"}
+    >
       <input
         className={styles.formHoneypot}
         type="text"

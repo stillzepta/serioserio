@@ -1,5 +1,6 @@
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { BLOG_POSTS } from "@/lib/blog";
 import { SITE } from "@/lib/config";
 import {
@@ -17,6 +18,7 @@ import HeroEcosystem from "@/components/home/HeroEcosystem";
 import PrototypeVisual from "@/components/home/PrototypeVisual";
 import {
   AccordionList,
+  HomeMotion,
   IndustryExplorer,
   Reveal,
   ServiceExplorer,
@@ -100,10 +102,41 @@ const faqItems: AccordionItem[] = HOME_FAQ.map(([title, answer], index) => ({
   content: <p>{answer}</p>,
 }));
 
+function Timeline({ steps, variant }: {
+  steps: readonly (readonly [string, string])[];
+  variant: "ecosystem" | "process";
+}) {
+  const process = variant === "process";
+
+  return (
+    <div
+      className={`${styles.timeline} ${process ? styles.processSteps : styles.flow}`}
+      data-home-reveal=""
+      data-home-timeline={variant}
+      style={{ "--step-count": steps.length } as CSSProperties}
+    >
+      {steps.map(([title, description], index) => (
+        <div
+          key={title}
+          className={process ? styles.processStep : styles.flowStep}
+          style={{ "--step": index } as CSSProperties}
+        >
+          <span className={styles.timelineMarker} aria-hidden="true" />
+          <div className={styles.timelineCopy}>
+            <span className={process ? styles.processNumber : styles.flowNumber}>0{index + 1}</span>
+            <h4>{title}</h4>
+            <p>{description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <>
-      <main className={styles.home}>
+      <HomeMotion>
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -185,9 +218,11 @@ export default function Home() {
                 <em>A complete ecosystem.</em>
               </h2>
             </Reveal>
-            <p className={styles.sectionLead}>
-              Technology, creativity and intelligence. Working together for your business.
-            </p>
+            <Reveal delay={100}>
+              <p className={styles.sectionLead}>
+                Technology, creativity and intelligence. Working together for your business.
+              </p>
+            </Reveal>
             <ServiceExplorer groups={[...SERVICE_GROUPS]} items={serviceItems} />
           </div>
         </section>
@@ -206,17 +241,7 @@ export default function Home() {
               <Reveal>
                 <h3 id="flow-heading" className={styles.subheading}>How it all works together.</h3>
               </Reveal>
-              <Reveal className={styles.flowReveal}>
-                <div className={styles.flow}>
-                  {ECOSYSTEM_STEPS.map(([title, description], index) => (
-                    <Reveal key={title} direction="flow" className={styles.flowStep}>
-                      <span className={styles.flowNumber}>0{index + 1}</span>
-                      <h4>{title}</h4>
-                      <p>{description}</p>
-                    </Reveal>
-                  ))}
-                </div>
-              </Reveal>
+              <Timeline steps={ECOSYSTEM_STEPS} variant="ecosystem" />
             </section>
           </div>
         </section>
@@ -236,7 +261,7 @@ export default function Home() {
               </Reveal>
               <div className={styles.differentiators}>
                 {DIFFERENTIATORS.map(([title, description], index) => (
-                  <Reveal key={title} className={styles.differentiator}>
+                  <Reveal key={title} className={styles.differentiator} delay={index * 100}>
                     <span className={styles.detailEyebrow}>0{index + 1}</span>
                     <h3>{title}</h3>
                     <p>{description}</p>
@@ -248,15 +273,7 @@ export default function Home() {
               <Reveal>
                 <h3 id="process-heading" className={styles.subheading}>How we work.</h3>
               </Reveal>
-              <div className={styles.processSteps}>
-                {WORKING_STEPS.map(([title, description], index) => (
-                  <Reveal key={title} direction="flow" className={styles.processStep}>
-                    <span className={styles.processNumber}>0{index + 1}</span>
-                    <h4>{title}</h4>
-                    <p>{description}</p>
-                  </Reveal>
-                ))}
-              </div>
+              <Timeline steps={WORKING_STEPS} variant="process" />
             </section>
           </div>
         </section>
@@ -322,7 +339,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </HomeMotion>
 
       <div className={styles.mobileActions} aria-label="Quick contact">
         <Link href="/contact" className={styles.primaryCta}>

@@ -63,7 +63,7 @@ export default function NfcEnquiryForm() {
             Your enquiry was accepted by our form provider. Thank you for getting in touch.
           </p>
         ) : (
-          <form className={styles.nfcForm} onSubmit={handleSubmit}>
+          <form action={SITE.formspreeEndpoint} method="post" className={styles.nfcForm} onSubmit={handleSubmit}>
             <input
               className={styles.nfcHoneypot}
               type="text"
