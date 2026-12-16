@@ -64,7 +64,9 @@ export function Hero({ onPreview }: { onPreview: (action: PreviewAction) => void
     <>
       <header className={styles.header}>
         <nav className={styles.nav} aria-label="Serio Tap">
-          <TapWordmark />
+          <Link href="/" aria-label="Serio Social home">
+            <TapWordmark />
+          </Link>
           <Link href={contactHref} className={styles.navCta}>Get NFC</Link>
         </nav>
       </header>
