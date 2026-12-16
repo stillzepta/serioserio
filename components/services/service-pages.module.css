@@ -114,7 +114,7 @@
   gap: 14px;
   padding: 0 17px;
   border: 1px solid transparent;
-  font-family: var(--font-dm-mono), monospace !important;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
   font-size: 10px !important;
   letter-spacing: 0.055em;
   text-align: center;
@@ -158,7 +158,7 @@
   color: var(--ivory);
   background: transparent;
   border: 1px solid var(--orange);
-  font-family: var(--font-dm-mono), monospace !important;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
   font-size: 10px !important;
   letter-spacing: 0.055em;
   text-align: center;
@@ -354,6 +354,7 @@
   background: transparent;
   border: 1px solid rgb(16 16 16 / 40%);
   cursor: pointer;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
   font-size: 11px !important;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
@@ -412,6 +413,7 @@
   border: 1px solid rgb(255 255 255 / 30%);
   text-align: left;
   cursor: pointer;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
   font-size: 11px !important;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }

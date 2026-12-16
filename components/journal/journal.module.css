@@ -151,7 +151,7 @@
   background: transparent;
   border: 1px solid rgb(16 16 16 / 28%);
   cursor: pointer;
-  font-family: var(--font-dm-mono), monospace;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif;
   font-size: 9px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -479,7 +479,7 @@
   color: var(--ink);
   background: var(--orange);
   border: 1px solid var(--orange);
-  font-family: var(--font-dm-mono), monospace;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif;
   font-size: 10px;
   letter-spacing: 0.055em;
   text-decoration: none;

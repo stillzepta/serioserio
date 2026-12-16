@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Bebas_Neue, DM_Mono, Instrument_Sans, Instrument_Serif, Inter } from "next/font/google";
+import { Bebas_Neue, DM_Mono, IBM_Plex_Serif, Instrument_Sans, Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
@@ -37,6 +37,12 @@ const mono = DM_Mono({
   variable: "--font-dm-mono",
 });
 
+const ibmPlexSerif = IBM_Plex_Serif({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-serif",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: "Serio.Social — You run the business. We run the ads.",
@@ -48,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${instrumentSerif.variable} ${instrumentSans.variable} ${mono.variable}`}
+      className={`${display.variable} ${body.variable} ${instrumentSerif.variable} ${instrumentSans.variable} ${mono.variable} ${ibmPlexSerif.variable}`}
     >
       <body className="bg-ink text-[#fcfcfc] font-body antialiased selection:bg-signal selection:text-black">
         <JsonLd data={{
