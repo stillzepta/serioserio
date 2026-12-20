@@ -45,9 +45,9 @@ const ibmPlexSerif = IBM_Plex_Serif({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  title: "Serio.Social — You run the business. We run the ads.",
+  title: "Serio.Social — Technology, creativity and growth",
   description:
-    "Serio Social builds digital infrastructure, lead capture systems, and physical NFC integrations for clinics, cafes, gyms, and local brands.",
+    "Serio Social connects websites, marketing, creative production, customer communication, business workflows and digital physical touchpoints across industries.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

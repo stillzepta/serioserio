@@ -38,7 +38,7 @@ export const BUSINESS_PROBLEMS: BusinessProblem[] = [
     description:
       "Visitors arrive, look around and leave without acting.",
     solution:
-      "Clear websites, direct ordering and follow-up that make acting easy.",
+      "Clear websites and direct ordering make it easy for visitors to take action.",
     service: "web",
     visual: "p1",
     visualLabel: "Illustrative responsive restaurant storefront and mobile ordering page",
@@ -63,7 +63,7 @@ export const BUSINESS_PROBLEMS: BusinessProblem[] = [
       "Chatbots, WhatsApp and workflow automation take on the repetitive work.",
     service: "ai",
     visual: "p3",
-    visualLabel: "Illustrative workflow from website enquiry to assistant reply and team follow-up",
+    visualLabel: "Illustrative customer question answered by an assistant, with a team handoff when needed",
   },
   {
     id: "connectivity",
@@ -137,17 +137,17 @@ export const INDUSTRIES: Industry[] = [
     challenge: "Families compare options before they enquire.",
     services: ["web", "ads", "social", "ai"],
     solution:
-      "Enrolment pages, targeted outreach and automated follow-ups.",
+      "Enrolment pages, targeted outreach and clear answers to common questions.",
     benefit: "A smoother path from interest to enquiry.",
   },
   {
     title: "Real estate",
     visual: "i4",
     visualLabel: "Glass office buildings viewed from below",
-    challenge: "Leads go cold without prompt follow-up.",
+    challenge: "Customers need timely answers while exploring listings.",
     services: ["web", "ads", "ai", "analytics"],
     solution:
-      "Listing pages, campaigns and automated lead follow-ups.",
+      "Listing pages, campaigns and helpful customer communication.",
     benefit: "Fewer missed enquiries.",
   },
   {
@@ -166,7 +166,7 @@ export const ECOSYSTEM_STEPS = [
   ["Build", "Websites, brand and systems."],
   ["Attract", "Search, media, social and creators."],
   ["Convert", "Clear paths to enquire or order."],
-  ["Automate", "Replies and follow-ups that run themselves."],
+  ["Automate", "Customer replies and routine workflows that run consistently."],
   ["Optimize", "Data shows what to repeat."],
 ] as const;
 

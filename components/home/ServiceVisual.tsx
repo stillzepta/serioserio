@@ -121,23 +121,23 @@ export default function ServiceVisual({
       {kind === "ai" && (
         <div className={styles.workflow}>
           <div className={styles.sceneHeading}>
-            <span>CONNECTED WORKFLOW</span>
+            <span>CUSTOMER QUESTIONS</span>
             <b>01 — 03</b>
           </div>
           <div className={styles.workflowFlow}>
             <div className={styles.workflowNode}>
               <span className={styles.nodeIcon}>01</span>
-              <span><b>New enquiry</b><small>Website form</small></span>
+              <span><b>Customer question</b><small>Website chat</small></span>
             </div>
             <span className={styles.workflowLink} aria-hidden="true">↓</span>
             <div className={`${styles.workflowNode} ${styles.assistantNode}`}>
               <span className={styles.nodeIcon}>✳</span>
-              <span><b>Assistant replies</b><small>Questions routed</small></span>
+              <span><b>Assistant answers</b><small>Common questions</small></span>
             </div>
             <span className={styles.workflowLink} aria-hidden="true">↓</span>
             <div className={styles.workflowNode}>
               <span className={styles.nodeIcon}>03</span>
-              <span><b>Team follows up</b><small>Ready for review</small></span>
+              <span><b>Team takes over</b><small>When needed</small></span>
             </div>
           </div>
           <span className={styles.visualTag}>ILLUSTRATIVE FLOW / CONCEPT ONLY</span>

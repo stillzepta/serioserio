@@ -14,7 +14,7 @@ const menuItems = [
 const questions = [
   ["What are your opening hours?", "A verified business-hours answer would appear here."],
   ["Can I book a table?", "A booking flow can be connected once the business details are confirmed."],
-  ["How can I get a quote?", "The assistant can collect an enquiry for the team to review."],
+  ["Where can I find you?", "The business address and directions would appear here."],
 ];
 
 type ServiceDemoProps = {
@@ -181,7 +181,7 @@ export default function ServiceDemo({ serviceId }: ServiceDemoProps) {
         <div className={styles.demoIntro}>
           <div>
             <p className={styles.eyebrow}>Workflow · simulated</p>
-            <h2 id="service-demo-title">From enquiry to follow-up.</h2>
+            <h2 id="service-demo-title">Answers to customer questions.</h2>
             <p>See how a configured assistant might respond. No message is sent and no automation runs.</p>
             <div className={styles.questionList}>
               {questions.map(([prompt], index) => (

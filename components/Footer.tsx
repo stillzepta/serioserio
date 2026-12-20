@@ -3,6 +3,9 @@ import Logo from "@/components/Logo";
 import styles from "@/components/site-chrome.module.css";
 import { SERVICE_GROUPS } from "@/components/home/data";
 import { SITE } from "@/lib/config";
+import { privacyPolicyPath, privacyPolicyVisible } from "@/lib/privacy-policy";
+import { refundPolicyPath, refundPolicyVisible } from "@/lib/refund-cancellation";
+import { termsConditionsPath, termsConditionsVisible } from "@/lib/terms-conditions";
 
 export default function Footer() {
   return (
@@ -50,6 +53,9 @@ export default function Footer() {
               <Link href="/#solutions">Business solutions</Link>
               <Link href="/blog">The Serio Journal</Link>
               <Link href="/contact">Contact</Link>
+              {privacyPolicyVisible && <Link href={privacyPolicyPath}>Privacy Policy</Link>}
+              {termsConditionsVisible && <Link href={termsConditionsPath}>Terms &amp; Conditions</Link>}
+              {refundPolicyVisible && <Link href={refundPolicyPath}>Refund &amp; Cancellation Policy</Link>}
               <a href={SITE.sisterCompany.url} target="_blank" rel="noreferrer">
                 {SITE.sisterCompany.name} <span aria-hidden="true">↗</span>
               </a>

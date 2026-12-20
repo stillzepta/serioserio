@@ -96,22 +96,21 @@ export const SERVICES: Service[] = [
     group: 0,
     headline: "Let the routine run itself.",
     description:
-      "Chatbots and automations that answer, follow up and organise work, so your team can focus on customers.",
+      "Chatbots and automations that answer common customer questions and organise routine work, so your team can focus on customers.",
     offerings: [
       { title: "AI chatbots", description: "Answer common questions on your website, day or night." },
       { title: "WhatsApp automation", description: "Send replies and confirmations automatically through WhatsApp." },
-      { title: "Automated lead follow-ups", description: "Follow up with new enquiries without manual chasing." },
       { title: "Workflow automation", description: "Connect your tools and remove repetitive admin." },
     ],
     benefits: [
-      "Faster responses to customers",
+      "Faster answers to common customer questions",
       "Less manual work for your team",
-      "Fewer missed enquiries",
+      "Clearer handoffs when a team member is needed",
       "Processes that scale with you",
     ],
-    outcome: "Less manual work, faster replies.",
+    outcome: "Quicker answers, less repetitive work.",
     visual: "ai",
-    visualLabel: "Illustrative workflow from website enquiry to assistant reply and team follow-up",
+    visualLabel: "Illustrative customer question answered by an assistant, with a team handoff when needed",
     legacyAnchor: "ai-business-automation",
   },
   {

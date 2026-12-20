@@ -1,74 +1,245 @@
-# Serio Social — website
+# Serio Social — Website
 
-Next.js 14 (App Router) + TypeScript + Tailwind. Five pieces: home, services, about, blog, and contact, sharing one nav/footer. Coral / teal / blush palette pulled from your logo, real logo mark wired in, embedded lead form posting to Formspree with a Cal.com redirect.
+The official Serio Social website, built with Next.js, React and TypeScript.
 
-## Run it
+Serio Social connects technology, creativity, marketing and intelligent automation to help businesses across industries grow.
+
+## Technology Stack
+
+- Next.js 16.5.0 — App Router
+- React 19.3.1
+- TypeScript
+- Tailwind CSS 3.4.19
+- Lucide React
+- ESLint 9
+
+## Getting Started
+
+### Requirements
+
+- Node.js compatible with the installed Next.js version
+- npm
+
+### Installation
 
 ```bash
 npm install
+```
+
+### Development
+
+```bash
 npm run dev
 ```
 
-Then open http://localhost:3000. `npm run build` / `npm start` for production.
+Open [http://localhost:3000](http://localhost:3000).
 
-## The two things to edit before launch
+### Production Build
 
-Open `lib/config.ts`:
-
-1. **`formspreeEndpoint`** — the embedded form (homepage, `/#audit`, and the Contact page at `/contact#audit`) posts directly to this URL.
-   - Go to [formspree.io](https://formspree.io), create a free account, and create a new form.
-   - Copy the endpoint it gives you — looks like `https://formspree.io/f/xxxxabcd` — and paste it in as `formspreeEndpoint`.
-   - In Formspree's dashboard, confirm the destination email where submissions should land.
-
-2. **`calUrl`** — your Cal.com booking link (e.g. `https://cal.com/serio-social/audit`). The moment someone submits the form successfully, they're redirected here automatically — no extra config needed on Cal.com's side, it's handled in `components/IntakeForm.tsx`.
-
-While you're in `lib/config.ts` you can also update the three emails, phone number, and the Zyrohouse link.
-
-## The form itself
-
-`components/IntakeForm.tsx` is a real embedded form (name, business name, email, phone, website, and a short message field) — not a link out to a third-party page. It's rendered twice: once on the homepage (`#audit`) and once on `/contact`, so a visitor never has to leave the site to reach it. It submits via `fetch` to Formspree, shows a "Got it" confirmation, then sends the visitor to `calUrl` after about a second.
-
-It includes a hidden honeypot field (`_gotcha`) for basic spam filtering — Formspree recognizes and ignores submissions where that field is filled in by a bot.
-
-## Pages
-
-- `app/page.tsx` — home: hero, services preview, "who we help", process, blog preview, about teaser, FAQ, embedded audit form.
-- `app/services/page.tsx` — full breakdown of all six services (edit copy in `lib/services.ts`, shared with the homepage preview cards).
-- `app/about/page.tsx` — company story, Krishna's and Kaneeshka's bios (edit the `TEAM` array), and the Zyrohouse sister-company callout.
-- `app/blog/page.tsx` + `app/blog/[slug]/page.tsx` — blog listing and post template. Post content lives in `lib/blog.ts` — add a new object to `BLOG_POSTS` and a page is generated automatically at `/blog/your-slug`.
-- `app/contact/page.tsx` — three routed emails (general, director, sales), phone, and the embedded form.
-
-## About the logo
-
-Your uploaded mark is in the project as two files:
-
-- `public/logo.png` — the full lockup (medallion + "SERIO SOCIAL" wordmark), used where there's room to show it large.
-- `public/logo-mark.png` — a cropped, icon-only version of just the medallion (auto-generated from your upload), used small in the nav and footer next to the text wordmark so it doesn't get illegibly tiny.
-
-`components/Logo.tsx` renders either one via a `variant` prop (`"mark"` default, or `"full"`). If you get an updated or higher-res export later, just replace these two files — no code changes needed.
-
-## Structure
-
+```bash
+npm run build
+npm run start
 ```
+
+### Lint
+
+```bash
+npm run lint
+```
+
+There are currently no dedicated `test` or `typecheck` scripts in `package.json`.
+
+## Website Structure
+
+The public website uses the Next.js App Router and a shared navigation and footer.
+
+### Main routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Homepage and service ecosystem |
+| `/services` | Services overview |
+| `/services/[slug]` | Individual service pages |
+| `/about` | Company information |
+| `/blog` | Insights and articles |
+| `/blog/[slug]` | Individual articles |
+| `/contact` | Business enquiries |
+| `/tap` | NFC demonstration experience |
+| `/privacy-policy` | Privacy policy, subject to publication approval |
+| `/terms-conditions` | Terms & Conditions, subject to publication approval |
+| `/refund-cancellation` | Refund & Cancellation Policy, subject to publication approval |
+
+### Main directories
+
+```text
 app/
-  layout.tsx           shared shell: fonts, <Nav>, <Footer>
-  page.tsx              home
-  services/page.tsx     services
-  about/page.tsx        about (team + company story + Zyrohouse)
-  contact/page.tsx      contact (routed emails + embedded form)
-  blog/page.tsx         blog listing
-  blog/[slug]/page.tsx  blog post template
-  globals.css
+  (site)/
+    page.tsx
+    layout.tsx
+    about/
+    blog/
+    contact/
+    services/
+    privacy-policy/
+    terms-conditions/
+    refund-cancellation/
+  robots.ts
+  sitemap.ts
+
 components/
+  home/
+  journal/
+  pages/
+    legal-document.module.css
+  services/
   Nav.tsx
   Footer.tsx
-  Logo.tsx              wraps the real logo files
-  HeroArt.tsx            original SVG hero illustration
-  BlobField.tsx           soft background gradient blobs used across sections
-  FaqAccordion.tsx
-  IntakeForm.tsx          embedded form → Formspree → redirects to Cal.com
+  Logo.tsx
+  IntakeForm.tsx
+
 lib/
-  config.ts             site-wide settings — Formspree endpoint, Cal.com link, emails, phone, Zyrohouse link
-  services.ts            service copy + accent color, shared by home + services page
-  blog.ts                 blog post content
+  config.ts
+  blog.ts
+  services.ts
+  seo.tsx
+  privacy-policy.ts
+  terms-conditions.ts
+  refund-cancellation.ts
 ```
+
+## Configuration
+
+Site-wide information is maintained in:
+
+```text
+lib/config.ts
+```
+
+This includes:
+
+- Brand name and messaging
+- Formspree endpoint
+- Cal.com booking URL
+- General and office email addresses
+- Phone and WhatsApp contact details
+- Sister-company information
+
+### Enquiry forms
+
+The website uses Formspree for enquiry submissions.
+
+The configured endpoint is stored in `SITE.formspreeEndpoint`.
+
+Before launch, verify the Formspree account, submission destination, notification settings and actual form behaviour.
+
+### Booking
+
+The configured Cal.com URL is stored in `SITE.calUrl`.
+
+Verify the intended booking experience before documenting or promising automatic redirection.
+
+### Contact information
+
+Update the shared `SITE` configuration rather than duplicating contact details across components.
+
+## Privacy Policy
+
+The privacy policy has an approval gate.
+
+The environment variable:
+
+```text
+SERIO_PRIVACY_POLICY_APPROVED=true
+```
+
+enables publication in production.
+
+Without approval, the production route is unavailable. Development environments can preview the draft.
+
+Do not enable this setting until the policy has been reviewed and approved by the company.
+
+Terms & Conditions publication requires company approval and confirmed publication details:
+
+```text
+SERIO_TERMS_CONDITIONS_APPROVED=true
+SERIO_TERMS_LAST_UPDATED=YYYY-MM-DD
+SERIO_LEGAL_ENTITY_NAME=Confirmed legal entity name
+SERIO_BUSINESS_ADDRESS=Confirmed business address
+```
+
+The route remains unavailable in production until all four values are set. Confirm the legal
+wording, the publication date and company details before enabling it.
+
+The Refund & Cancellation Policy draft is dated 20 December 2026. Production publication requires
+`SERIO_REFUND_POLICY_APPROVED=true`. `SERIO_REFUND_POLICY_LAST_UPDATED` can override the date:
+
+```text
+SERIO_REFUND_POLICY_LAST_UPDATED=YYYY-MM-DD
+```
+
+The route remains unavailable in production until approval is enabled. Development environments
+can preview the draft. Do not set the approval variable until the policy is approved for publication.
+
+## SEO
+
+SEO functionality is maintained through:
+
+- `lib/seo.tsx` — metadata and structured-data helpers
+- `app/robots.ts` — robots configuration
+- `app/sitemap.ts` — sitemap generation
+- Page-level metadata and canonical URLs
+- JSON-LD structured data where applicable
+
+The production site origin is configured in `lib/seo.tsx`.
+
+Review metadata, canonical URLs, sitemap entries and indexing behaviour before launch.
+
+## Visual Assets
+
+Local visual assets are maintained under:
+
+```text
+public/images/serio/
+```
+
+Asset provenance and design notes are documented in:
+
+```text
+docs/visual-asset-inventory.md
+```
+
+The website uses locally hosted imagery and original illustrative UI compositions.
+
+Illustrative service visuals should not be presented as actual client projects or verified performance results.
+
+## Additional Documentation
+
+```text
+docs/
+  privacy-policy-draft.md
+  visual-asset-inventory.md
+```
+
+These documents contain the privacy-policy review draft and visual asset provenance.
+
+## Deployment Checklist
+
+Before production deployment:
+
+- Confirm production domain and hosting configuration.
+- Verify Formspree submissions and notification delivery.
+- Verify the Cal.com booking experience.
+- Confirm email, phone and WhatsApp contact details.
+- Obtain approval for the privacy, Terms & Conditions and Refund & Cancellation policies; confirm required publication details before enabling their gates.
+- Verify sitemap and robots behaviour.
+- Run `npm run lint`.
+- Run `npm run build`.
+- Review desktop and mobile layouts.
+- Test primary navigation and enquiry flows.
+- Confirm all public content and business claims with the company.
+
+## Project Ownership
+
+Serio Social website development and maintenance are managed by the Serio Social engineering team.
+
+For business enquiries, use the contact information displayed on the official website.
