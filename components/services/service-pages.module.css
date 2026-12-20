@@ -413,12 +413,9 @@
   border: 1px solid rgb(255 255 255 / 30%);
   text-align: left;
   cursor: pointer;
+  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
   font-size: 11px !important;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
-}
-
-.questionList button {
-  font-family: var(--font-ibm-plex-serif), Georgia, serif !important;
 }
 
 .demoTabs button {
