@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Spill from "@/components/Spill";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./home.module.css";
 
@@ -8,6 +9,25 @@ const desktopMotion = "(min-width: 1024px) and (hover: hover) and (pointer: fine
 
 export function HomeMotion({ children }: { children: ReactNode }) {
   const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = main.current;
+    if (!root) return;
+
+    const rollHeroCta = (event: MouseEvent) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!(event.target instanceof Element)) return;
+
+      const cta = event.target.closest<HTMLElement>(".hero-ctas .spill");
+      if (!cta || !root.contains(cta)) return;
+
+      cta.classList.add("roll");
+      window.setTimeout(() => cta.classList.remove("roll"), 600);
+    };
+
+    root.addEventListener("click", rollHeroCta);
+    return () => root.removeEventListener("click", rollHeroCta);
+  }, []);
 
   useEffect(() => {
     const root = main.current;
@@ -532,9 +552,9 @@ export function IndustryExplorer({ items }: { items: IndustryOption[] }) {
                   <h3 className={`${styles.detailEyebrow} ${styles.detailServices}`}>Intended benefit</h3>
                   <p>{item.benefit}</p>
                   <p className={styles.illustrativeNote}>Illustrative example. Not client work.</p>
-                  <Link href="/contact" className={styles.textCta} prefetch={current ? undefined : false}>
-                    Book a consultation <span aria-hidden="true">↗</span>
-                  </Link>
+                  <Spill href="/contact" variant="coral" className={styles.industrySpill} prefetch={current ? undefined : false}>
+                    Book a consultation
+                  </Spill>
                 </div>
               </div>
             );

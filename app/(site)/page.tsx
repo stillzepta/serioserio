@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { BLOG_POSTS } from "@/lib/blog";
 import { SITE } from "@/lib/config";
+import Spill from "@/components/Spill";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import {
   BUSINESS_PROBLEMS,
   DIFFERENTIATORS,
@@ -15,6 +17,7 @@ import {
   WORKING_STEPS,
 } from "@/components/home/data";
 import HeroEcosystem from "@/components/home/HeroEcosystem";
+import ServiceMix from "@/components/ServiceMix";
 import PrototypeVisual from "@/components/home/PrototypeVisual";
 import {
   AccordionList,
@@ -52,9 +55,7 @@ const problemItems: AccordionItem[] = BUSINESS_PROBLEMS.map((problem, index) => 
           <h3>How Serio helps</h3>
           <p>{problem.solution}</p>
           {service && (
-            <Link href={service.route} className={styles.outlineCta}>
-              {service.title} <span aria-hidden="true">↗</span>
-            </Link>
+            <Spill href={service.route} variant="text" className="ink">{service.title}</Spill>
           )}
         </div>
       </div>
@@ -74,9 +75,7 @@ const serviceItems: ServiceTab[] = HOME_SERVICES.map((service) => ({
       <div className={styles.serviceSummary}>
         <p>{service.description}</p>
         <p className={styles.serviceOutcome}>{service.outcome}</p>
-        <Link href={service.route} className={styles.outlineCta}>
-          Explore service <span aria-hidden="true">↗</span>
-        </Link>
+        <Spill href={service.route} variant="outline">Explore service</Spill>
       </div>
     </div>
   ),
@@ -164,13 +163,11 @@ export default function Home() {
                     We bring technology, marketing and creative strategy together
                     to help businesses connect with customers and grow.
                   </p>
-                  <div className={styles.heroActions}>
-                    <Link href="/contact" className={styles.primaryCta}>
-                      Let’s grow your business <span aria-hidden="true">↗</span>
-                    </Link>
-                    <Link href="#services" className={styles.secondaryCta}>
-                      Explore our capabilities <span aria-hidden="true">↓</span>
-                    </Link>
+                  <div className="hero-ctas">
+                    <Spill href="/contact">Let’s grow your business</Spill>
+                    <Spill href="#services" variant="coral" arrow="↓">
+                      Explore our capabilities
+                    </Spill>
                   </div>
                 </Reveal>
               </div>
@@ -224,6 +221,7 @@ export default function Home() {
               </p>
             </Reveal>
             <ServiceExplorer groups={[...SERVICE_GROUPS]} items={serviceItems} />
+            <ServiceMix />
           </div>
         </section>
 
@@ -315,9 +313,10 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-            <Link href="/blog" className={styles.outlineCta}>
-              Explore all insights <span aria-hidden="true">↗</span>
-            </Link>
+            <div className={styles.journalActions}>
+              <Spill href="/blog" variant="outline">Explore all insights</Spill>
+              <Spill href="/insights/pitch" variant="ink">Pitch a story</Spill>
+            </div>
           </div>
         </section>
 
@@ -333,27 +332,27 @@ export default function Home() {
             <AccordionList items={faqItems} />
             <div className={styles.faqCta}>
               <span>Still curious?</span>
-              <Link href="/contact" className={styles.outlineCta}>
-                Talk to us <span aria-hidden="true">↗</span>
-              </Link>
+              <Spill href="/contact" variant="ink">Talk to us</Spill>
             </div>
           </div>
         </section>
       </HomeMotion>
 
       <div className={styles.mobileActions} aria-label="Quick contact">
-        <Link href="/contact" className={styles.primaryCta}>
-          Let’s talk business <span aria-hidden="true">↗</span>
-        </Link>
-        <a
+        <Spill href="/contact" variant="coral" showArrow={false}>
+          Let’s talk business
+        </Spill>
+        <Spill
           href={SITE.whatsappUrl}
-          className={styles.secondaryCta}
+          variant="outline"
+          showArrow={false}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with Serio on WhatsApp"
         >
-          WhatsApp
-        </a>
+          <WhatsAppIcon />
+          {" "}WhatsApp
+        </Spill>
       </div>
     </>
   );
