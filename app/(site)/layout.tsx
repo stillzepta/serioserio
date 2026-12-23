@@ -1,8 +1,17 @@
+
 import type { Metadata } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
-import { Bebas_Neue, DM_Mono, IBM_Plex_Serif, Instrument_Sans, Instrument_Serif, Inter } from "next/font/google";
+import {
+  Bebas_Neue,
+  DM_Mono,
+  IBM_Plex_Serif,
+  Instrument_Sans,
+  Instrument_Serif,
+  Inter,
+} from "next/font/google";
 import "./globals.css";
-import Nav from "@/components/Nav";
+import "@/components/spill.css";
 import Footer from "@/components/Footer";
 import { SITE } from "@/lib/config";
 import { JsonLd, organizationId, siteOrigin } from "@/lib/seo";
@@ -57,16 +66,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${display.variable} ${body.variable} ${instrumentSerif.variable} ${instrumentSans.variable} ${mono.variable} ${ibmPlexSerif.variable}`}
     >
       <body className="bg-ink text-[#fcfcfc] font-body antialiased selection:bg-signal selection:text-black">
-        <JsonLd data={{
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "@id": organizationId,
-          name: "Serio Social",
-          url: siteOrigin,
-          logo: `${siteOrigin}/logo.png`,
-          email: SITE.emails.hello,
-        }} />
-        <Nav />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "@id": organizationId,
+            name: "Serio Social",
+            url: siteOrigin,
+            logo: `${siteOrigin}/logo.png`,
+            email: SITE.emails.hello,
+          }}
+        />
+
+        <Script src="/serio-nav.js" strategy="afterInteractive" />
+        <Script src="/serio-nav-logo.js" strategy="afterInteractive" />
+        <serio-nav></serio-nav>
+
         {children}
         <Footer />
       </body>

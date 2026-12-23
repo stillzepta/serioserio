@@ -1,0 +1,383 @@
+.pitchPage {
+  min-height: 100vh;
+  padding: clamp(72px, 8vw, 112px) 0 96px;
+}
+
+.pitchInner {
+  width: min(100%, 1480px);
+  margin: 0 auto;
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+.pitchHeader {
+  padding-bottom: clamp(44px, 6vw, 72px);
+}
+
+.pitchTitle {
+  max-width: 1120px;
+  margin-top: 20px !important;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-size: clamp(52px, 8vw, 104px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+.pitchTitle em {
+  color: var(--orange);
+  font-weight: 400;
+}
+
+.pitchIntro {
+  max-width: 60ch;
+  margin-top: 22px !important;
+  color: #d4cfc3;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.pitchContent {
+  padding-top: 28px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+}
+
+.pitchLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.pitchForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.formFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  color: #d4cfc3;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  color: var(--ivory);
+  background: #191816;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 2px;
+  font-family: var(--font-instrument-sans), sans-serif;
+  font-size: 16px;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.field select:invalid {
+  color: #a7a196;
+}
+
+.field option {
+  color: var(--ivory);
+  background: var(--ink);
+}
+
+.field textarea {
+  min-height: 240px;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.consentField {
+  min-height: 44px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #d4cfc3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.consentField input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin: 1px 0 0;
+  accent-color: var(--orange);
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.previewColumn {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.previewToggle {
+  display: none;
+}
+
+.previewCard {
+  max-height: min(720px, calc(100dvh - 128px));
+  overflow-y: auto;
+  padding: clamp(24px, 3vw, 36px);
+  color: var(--ink);
+  background: var(--ivory);
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.previewCategory {
+  margin: 0;
+  color: #777166;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.previewTitle {
+  margin: 18px 0 0;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.previewByline {
+  margin: 14px 0 0;
+  color: #5e5a52;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.previewArticle {
+  margin: 26px 0 0;
+  color: #292722;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .pitchPage {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pitchHeader {
+    padding-bottom: 40px;
+  }
+
+  .pitchTitle {
+    font-size: clamp(48px, 12vw, 72px);
+  }
+
+  .pitchLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .formFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fieldWide {
+    grid-column: auto;
+  }
+
+  .previewToggle {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    color: var(--ivory);
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 999px;
+    font: 600 14px/1.5 var(--font-instrument-sans), sans-serif;
+    cursor: pointer;
+  }
+
+  .previewCard {
+    display: none;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}
+
+.submitButton {
+  width: max-content;
+  min-width: 226px;
+}
+
+.errorMessage,
+.successMessage,
+.storageMessage {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.errorMessage {
+  color: #ff9a87;
+}
+
+.successMessage {
+  color: #d4cfc3;
+}
+
+.storageMessage {
+  color: #d4cfc3;
+}
+
+.previewColumn {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.previewToggle {
+  display: none;
+}
+
+.previewCard {
+  max-height: min(720px, calc(100dvh - 128px));
+  overflow-y: auto;
+  padding: clamp(24px, 3vw, 36px);
+  color: var(--ink);
+  background: var(--ivory);
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.previewCategory {
+  margin: 0;
+  color: #777166;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.previewTitle {
+  margin: 18px 0 0;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.previewByline {
+  margin: 14px 0 0;
+  color: #5e5a52;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.previewArticle {
+  margin: 26px 0 0;
+  color: #292722;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .pitchPage {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pitchHeader {
+    padding-bottom: 40px;
+  }
+
+  .pitchTitle {
+    font-size: clamp(48px, 12vw, 72px);
+  }
+
+  .pitchLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .formFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fieldWide {
+    grid-column: auto;
+  }
+
+  .previewToggle {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    color: var(--ivory);
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 999px;
+    font: 600 14px/1.5 var(--font-instrument-sans), sans-serif;
+    cursor: pointer;
+  }
+
+  .previewCard {
+    display: none;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}
